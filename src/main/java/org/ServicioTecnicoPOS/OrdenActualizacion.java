@@ -53,4 +53,17 @@ public class OrdenActualizacion extends OrdenServicio {
     public BigDecimal calcularCostoEstimado() {
         return getManoObraEstimada();
     }
+    @Override
+    public void registrarActualizacion(String nombreAplicacion,
+                                       String versionInstalada,
+                                       String procedenciaAplicacion) {
+        super.registrarActualizacion(
+                nombreAplicacion,
+                versionInstalada,
+                procedenciaAplicacion
+        );
+
+        this.resultadoPruebaInstalacion = "PENDIENTE";
+    }
+
 }

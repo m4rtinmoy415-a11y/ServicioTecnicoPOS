@@ -14,6 +14,15 @@ public abstract class OrdenServicio implements Cotizable {
     private String estado;
     private String diagnostico;
 
+    private String nombreAplicacion = "";
+    private String versionInstalada = "";
+    private String procedenciaAplicacion = "";
+    private boolean funcionamientoComprobado;
+
+    private String resultadoCierre = "PENDIENTE";
+    private String motivoBaja = "";
+    private LocalDate fechaAvisoCliente;
+
     protected OrdenServicio(String codigo, Cliente cliente,
                             String serieEquipo,
                             BigDecimal manoObraEstimada) {
@@ -84,6 +93,34 @@ public abstract class OrdenServicio implements Cotizable {
         return diagnostico;
     }
 
+    public String getNombreAplicacion() {
+        return nombreAplicacion;
+    }
+
+    public String getVersionInstalada() {
+        return versionInstalada;
+    }
+
+    public String getProcedenciaAplicacion() {
+        return procedenciaAplicacion;
+    }
+
+    public boolean isFuncionamientoComprobado() {
+        return funcionamientoComprobado;
+    }
+
+    public String getResultadoCierre() {
+        return resultadoCierre;
+    }
+
+    public String getMotivoBaja() {
+        return motivoBaja;
+    }
+
+    public LocalDate getFechaAvisoCliente() {
+        return fechaAvisoCliente;
+    }
+
     @Override
     public abstract BigDecimal calcularCostoEstimado();
 
@@ -122,5 +159,82 @@ public abstract class OrdenServicio implements Cotizable {
 
         this.diagnostico = diagnostico.trim();
         estado = "EN_RESOLUCION";
+    }
+
+    public void registrarActualizacion(String nombreAplicacion,
+                                       String versionInstalada,
+                                       String procedenciaAplicacion) {
+        verificarOrdenAbierta();
+
+        if (!"EN_RESOLUCION".equals(estado)) {
+            throw new IllegalStateException(
+                    "La orden debe estar en resolución para registrar la actualización.");
+        }
+
+        if (nombreAplicacion == null
+                || nombreAplicacion.trim().isEmpty()
+                || nombreAplicacion.trim().length() > 80) {
+            throw new IllegalArgumentException(
+                    "El nombre de la aplicación debe tener entre 1 y 80 caracteres.");
+        }
+
+        if (versionInstalada == null
+                || versionInstalada.trim().isEmpty()
+                || versionInstalada.trim().length() > 30) {
+            throw new IllegalArgumentException(
+                    "La versión instalada debe tener entre 1 y 30 caracteres.");
+        }
+
+        if (!"CLIENTE".equals(procedenciaAplicacion)
+                && !"DESARROLLO".equals(procedenciaAplicacion)) {
+            throw new IllegalArgumentException(
+                    "La procedencia debe ser CLIENTE o DESARROLLO.");
+        }
+
+        this.nombreAplicacion = nombreAplicacion.trim();
+        this.versionInstalada = versionInstalada.trim();
+        this.procedenciaAplicacion = procedenciaAplicacion;
+        this.funcionamientoComprobado = false;
+    }
+
+    public void registrarFuncionamiento(boolean funcionaCorrectamente) {
+        verificarOrdenAbierta();
+
+        if (!"EN_RESOLUCION".equals(estado)) {
+            throw new IllegalStateException(
+                    "La orden debe estar en resolución para comprobar el funcionamiento.");
+        }
+
+        if (nombreAplicacion.isEmpty()
+                || versionInstalada.isEmpty()
+                || procedenciaAplicacion.isEmpty()) {
+            throw new IllegalStateException(
+                    "Debes registrar la actualización antes de comprobar el funcionamiento.");
+        }
+
+        this.funcionamientoComprobado = funcionaCorrectamente;
+    }
+
+    public void registrarDatosBaja(String motivo, LocalDate fechaAviso) {
+        verificarOrdenAbierta();
+
+        if (!"EN_RESOLUCION".equals(estado)) {
+            throw new IllegalStateException(
+                    "La orden debe estar en resolución para registrar los datos de baja.");
+        }
+
+        if (!"IRREPARABLE".equals(motivo)
+                && !"PRESUPUESTO_EXCEDIDO".equals(motivo)) {
+            throw new IllegalArgumentException(
+                    "El motivo debe ser IRREPARABLE o PRESUPUESTO_EXCEDIDO.");
+        }
+
+        if (fechaAviso == null) {
+            throw new IllegalArgumentException(
+                    "Debes registrar la fecha del aviso al cliente.");
+        }
+
+        this.motivoBaja = motivo;
+        this.fechaAvisoCliente = fechaAviso;
     }
 }
