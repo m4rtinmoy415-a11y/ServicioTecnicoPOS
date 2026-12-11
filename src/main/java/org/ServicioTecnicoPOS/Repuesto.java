@@ -23,9 +23,9 @@ public class Repuesto {
         if (!"CONECTOR_USB".equals(tipo)
                 && !"PANTALLA".equals(tipo)
                 && !"IMPRESORA".equals(tipo)
-                && !"CARCASAS".equals(tipo)) {
+                && !"CARCASA".equals(tipo)) {
             throw new IllegalArgumentException(
-                    "El tipo debe ser CONECTOR_USB, PANTALLA, IMPRESORA o CARCASAS.");
+                    "El tipo debe ser CONECTOR_USB, PANTALLA, IMPRESORA o CARCASA.");
         }
 
         if (costoUnitario == null

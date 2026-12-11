@@ -3,7 +3,7 @@ package org.ServicioTecnicoPOS;
 import java.math.BigDecimal;
 
 public class OrdenActualizacion extends OrdenServicio {
-    private final String versionPrevia;
+    private String versionPrevia;
     private String resultadoPruebaInstalacion;
 
     public OrdenActualizacion(String codigo, Cliente cliente,
@@ -64,6 +64,30 @@ public class OrdenActualizacion extends OrdenServicio {
         );
 
         this.resultadoPruebaInstalacion = "PENDIENTE";
+    }
+
+    public void entregarEquipo() {
+        verificarOrdenAbierta();
+
+        if (!"CORRECTA".equals(resultadoPruebaInstalacion)) {
+            throw new IllegalStateException(
+                    "La prueba de instalación debe estar CORRECTA antes de entregar el equipo.");
+        }
+
+        super.cerrarComoEntregado();
+    }
+
+    public void actualizarVersionPrevia(String versionPrevia) {
+        verificarOrdenAbierta();
+
+        if (versionPrevia == null
+                || versionPrevia.trim().isEmpty()
+                || versionPrevia.trim().length() > 30) {
+            throw new IllegalArgumentException(
+                    "La versión previa debe tener entre 1 y 30 caracteres.");
+        }
+
+        this.versionPrevia = versionPrevia.trim();
     }
 
 }

@@ -237,4 +237,80 @@ public abstract class OrdenServicio implements Cotizable {
         this.motivoBaja = motivo;
         this.fechaAvisoCliente = fechaAviso;
     }
+
+    protected final void cerrarComoEntregado() {
+        verificarOrdenAbierta();
+
+        if (!"EN_RESOLUCION".equals(estado)) {
+            throw new IllegalStateException(
+                    "La orden debe estar en resolución antes de cerrar.");
+        }
+
+        if (nombreAplicacion.isEmpty()
+                || versionInstalada.isEmpty()
+                || procedenciaAplicacion.isEmpty()) {
+            throw new IllegalStateException(
+                    "Debes registrar la actualización antes de entregar el equipo.");
+        }
+
+        if (!funcionamientoComprobado) {
+            throw new IllegalStateException(
+                    "Debes comprobar el funcionamiento antes de entregar el equipo.");
+        }
+
+        resultadoCierre = "ENTREGADO";
+        motivoBaja = "";
+        fechaAvisoCliente = null;
+        estado = "CERRADA";
+    }
+
+    protected final void cerrarComoBaja() {
+        verificarOrdenAbierta();
+
+        if (!"EN_RESOLUCION".equals(estado)) {
+            throw new IllegalStateException(
+                    "La orden debe estar en resolución antes de cerrar.");
+        }
+
+        if (motivoBaja.isEmpty() || fechaAvisoCliente == null) {
+            throw new IllegalStateException(
+                    "Registra el motivo de la baja y la fecha del aviso al cliente antes de cerrar la orden.");
+        }
+
+        resultadoCierre = "BAJA";
+        estado = "CERRADA";
+    }
+
+    public abstract void entregarEquipo();
+
+    public void actualizarManoObraEstimada(BigDecimal manoObraEstimada) {
+        verificarOrdenAbierta();
+
+        if (manoObraEstimada == null
+                || manoObraEstimada.compareTo(BigDecimal.ZERO) < 0
+                || manoObraEstimada.compareTo(new BigDecimal("500")) > 0) {
+            throw new IllegalArgumentException(
+                    "La mano de obra debe estar entre USD 0 y USD 500.");
+        }
+
+        this.manoObraEstimada = manoObraEstimada;
+    }
+
+    public void actualizarDiagnostico(String diagnostico) {
+        verificarOrdenAbierta();
+
+        if ("RECIBIDA".equals(estado)) {
+            throw new IllegalStateException(
+                    "Debes iniciar el diagnóstico antes de registrarlo.");
+        }
+
+        if (diagnostico == null
+                || diagnostico.trim().isEmpty()
+                || diagnostico.trim().length() > 250) {
+            throw new IllegalArgumentException(
+                    "El diagnóstico debe tener entre 1 y 250 caracteres.");
+        }
+
+        this.diagnostico = diagnostico.trim();
+    }
 }
