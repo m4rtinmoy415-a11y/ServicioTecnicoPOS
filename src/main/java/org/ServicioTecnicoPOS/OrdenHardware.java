@@ -1,6 +1,7 @@
 package org.ServicioTecnicoPOS;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,6 +34,56 @@ public class OrdenHardware extends OrdenServicio {
         return fallaDetectada;
     }
 
+    // Recuperación directa, incluso de órdenes cerradas, sin llamar a sus mutadores.
+    public OrdenHardware(String codigo, Cliente cliente, String serieEquipo,
+                         BigDecimal manoObraEstimada, LocalDate fechaIngreso,
+                         BigDecimal limiteRepuestosAplicado, String estado,
+                         String diagnostico, String nombreAplicacion,
+                         String versionInstalada, String procedenciaAplicacion,
+                         boolean funcionamientoComprobado, String resultadoCierre,
+                         String motivoBaja, LocalDate fechaAvisoCliente,
+                         String fallaDetectada, String reparabilidad, List<Repuesto> repuestos) {
+        super(codigo, cliente, serieEquipo, manoObraEstimada, fechaIngreso,
+                limiteRepuestosAplicado, estado, diagnostico, nombreAplicacion,
+                versionInstalada, procedenciaAplicacion, funcionamientoComprobado,
+                resultadoCierre, motivoBaja, fechaAvisoCliente);
+        validarFalla(fallaDetectada);
+        if (!"PENDIENTE".equals(reparabilidad) && !"REPARABLE".equals(reparabilidad)
+                && !"IRREPARABLE".equals(reparabilidad)) {
+            throw new IllegalArgumentException("La reparabilidad almacenada no es válida.");
+        }
+        this.fallaDetectada = fallaDetectada;
+        this.reparabilidad = reparabilidad;
+        this.repuestos = new ArrayList<>();
+        if (repuestos != null) {
+            for (Repuesto repuesto : repuestos) {
+                if (repuesto == null || this.repuestos.stream()
+                        .anyMatch(r -> r.getTipo().equals(repuesto.getTipo()))) {
+                    throw new IllegalArgumentException("Solo se admite un repuesto por tipo.");
+                }
+                this.repuestos.add(repuesto);
+            }
+        }
+        if ("ENTREGADO".equals(resultadoCierre)
+                && (!"REPARABLE".equals(reparabilidad) || superaPresupuesto())) {
+            throw new IllegalArgumentException("El hardware entregado debe ser reparable y estar dentro del presupuesto.");
+        }
+        if ("BAJA".equals(resultadoCierre)
+                && !("IRREPARABLE".equals(motivoBaja) && "IRREPARABLE".equals(reparabilidad))
+                && !("PRESUPUESTO_EXCEDIDO".equals(motivoBaja) && superaPresupuesto())) {
+            throw new IllegalArgumentException("La baja almacenada no coincide con el diagnóstico o el presupuesto.");
+        }
+    }
+
+    private void validarFalla(String falla) {
+        if (!"CARCASA".equals(falla) && !"PANTALLA".equals(falla)
+                && !"CONECTOR_USB".equals(falla) && !"IMPRESORA".equals(falla)
+                && !"OTRA".equals(falla)) {
+            throw new IllegalArgumentException(
+                    "La falla debe ser CARCASA, PANTALLA, CONECTOR_USB, IMPRESORA u OTRA.");
+        }
+    }
+
     public String getReparabilidad() {
         return reparabilidad;
     }
@@ -57,6 +108,9 @@ public class OrdenHardware extends OrdenServicio {
                     "La reparabilidad debe ser PENDIENTE, REPARABLE o IRREPARABLE.");
         }
 
+        if (!this.reparabilidad.equals(reparabilidad)) {
+            invalidarFuncionamiento();
+        }
         this.reparabilidad = reparabilidad;
     }
 
@@ -198,6 +252,9 @@ public class OrdenHardware extends OrdenServicio {
                     "La falla debe ser CARCASA, PANTALLA, CONECTOR_USB, IMPRESORA u OTRA.");
         }
 
+        if (!this.fallaDetectada.equals(fallaDetectada)) {
+            invalidarFuncionamiento();
+        }
         this.fallaDetectada = fallaDetectada;
     }
 }

@@ -37,3 +37,11 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Configuración local y credenciales de Oracle
+.idea/workspace.xml
+Wallet_*.zip
+Wallet_*/
+*.sso
+*.p12
+.env
