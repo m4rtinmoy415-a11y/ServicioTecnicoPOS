@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane fx:id="raiz" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.ServicioTecnicoPOS.interfaz.OrdenFormularioController" stylesheets="@estilos.css">
+    <top>
+        <VBox spacing="6" styleClass="cabecera">
+            <padding><Insets top="22" right="28" bottom="20" left="28"/></padding>
+            <Label fx:id="titulo" text="Registrar orden" styleClass="titulo"/>
+            <Label fx:id="descripcion" text="El equipo ingresará en estado Recibida y deberá pasar por diagnóstico." wrapText="true" styleClass="subtitulo"/>
+        </VBox>
+    </top>
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <content>
+                <VBox spacing="14">
+                    <padding><Insets top="22" right="28" bottom="22" left="28"/></padding>
+                    <Label text="DATOS DE INGRESO" styleClass="marca"/>
+                    <HBox spacing="16">
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Código de orden *"/>
+                            <TextField fx:id="codigo" promptText="POS-0002"/>
+                        </VBox>
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Tipo de servicio *"/>
+                            <ComboBox fx:id="tipo" maxWidth="Infinity"/>
+                        </VBox>
+                    </HBox>
+                    <Label text="Cliente existente *"/>
+                    <ComboBox fx:id="cliente" promptText="Selecciona un cliente" maxWidth="Infinity"/>
+                    <CheckBox fx:id="nuevoCliente" text="Registrar un cliente nuevo con esta orden"/>
+                    <VBox fx:id="datosCliente" spacing="8" styleClass="panel">
+                        <Label text="Nuevo cliente" styleClass="seccion"/>
+                        <Label text="Código *"/>
+                        <TextField fx:id="codigoCliente" promptText="CLI-0002"/>
+                        <Label text="Nombre * · 1 a 80 caracteres"/>
+                        <TextField fx:id="nombreCliente" promptText="Nombre del cliente"/>
+                        <Label text="Límite contractual de repuestos * · USD 0 a 1000"/>
+                        <TextField fx:id="limiteCliente" promptText="65,00"/>
+                    </VBox>
+                    <Label fx:id="presupuesto" wrapText="true" styleClass="nota"/>
+                    <Label text="Serie del equipo * · 1 a 40 caracteres"/>
+                    <TextField fx:id="serie" promptText="Serie del equipo POS"/>
+                    <Label text="Mano de obra estimada * · USD 0 a 500"/>
+                    <TextField fx:id="manoObra" promptText="20,00"/>
+                    <VBox fx:id="datosActualizacion" spacing="8">
+                        <Label text="Versión previa * · 1 a 30 caracteres"/>
+                        <TextField fx:id="versionPrevia" promptText="1.0"/>
+                    </VBox>
+                    <VBox fx:id="datosHardware" spacing="8">
+                        <Label text="Falla informada *"/>
+                        <ComboBox fx:id="falla" maxWidth="Infinity"/>
+                    </VBox>
+                    <Label text="* Campos obligatorios. El código de orden es único para ambos tipos. El presupuesto aplicado se conserva durante toda la orden." wrapText="true" styleClass="subtitulo"/>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+    <bottom>
+        <VBox spacing="12" styleClass="pie">
+            <padding><Insets top="16" right="28" bottom="20" left="28"/></padding>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ProgressIndicator fx:id="progreso" visible="false" prefWidth="20" prefHeight="20"/>
+                <Label fx:id="mensaje" text="Completa los datos y guarda la orden." wrapText="true" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button text="Cancelar" onAction="#cancelar"/>
+                <Button text="Guardar orden" onAction="#guardar" styleClass="primario"/>
+            </HBox>
+        </VBox>
+    </bottom>
+</BorderPane>

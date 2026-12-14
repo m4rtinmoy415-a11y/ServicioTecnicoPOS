@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane fx:id="raiz" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.ServicioTecnicoPOS.interfaz.OrdenDetalleController" stylesheets="@estilos.css">
+    <top>
+        <VBox spacing="10" styleClass="cabecera">
+            <padding><Insets top="22" right="28" bottom="20" left="28"/></padding>
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <Label fx:id="titulo" text="Orden de servicio" styleClass="titulo" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Label fx:id="estado" text="Estado" styleClass="etiqueta"/>
+            </HBox>
+            <Label fx:id="cliente" text="Cliente" styleClass="seccion"/>
+            <Label fx:id="equipo" text="Equipo" styleClass="subtitulo"/>
+            <GridPane hgap="25" vgap="6" styleClass="panel">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="28"/>
+                    <ColumnConstraints percentWidth="24"/>
+                    <ColumnConstraints percentWidth="24"/>
+                    <ColumnConstraints percentWidth="24"/>
+                </columnConstraints>
+                <Label text="Límite de repuestos" GridPane.columnIndex="0" styleClass="subtitulo"/>
+                <Label text="Repuestos" GridPane.columnIndex="1" styleClass="subtitulo"/>
+                <Label text="Mano de obra" GridPane.columnIndex="2" styleClass="subtitulo"/>
+                <Label text="Total estimado" GridPane.columnIndex="3" styleClass="subtitulo"/>
+                <Label fx:id="limite" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="importe"/>
+                <Label fx:id="costoRepuestos" GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="importe"/>
+                <Label fx:id="manoObra" GridPane.rowIndex="1" GridPane.columnIndex="2" styleClass="importe"/>
+                <Label fx:id="total" GridPane.rowIndex="1" GridPane.columnIndex="3" styleClass="importe,total"/>
+            </GridPane>
+            <Label fx:id="aviso" wrapText="true" styleClass="nota"/>
+        </VBox>
+    </top>
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <tabs>
+                <Tab text="1. Diagnóstico">
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                        <content>
+                            <VBox spacing="14">
+                                <padding><Insets top="22" right="28" bottom="22" left="28"/></padding>
+                                <Label text="Pruebas de ingreso" styleClass="seccion"/>
+                                <Label text="Recibida → En diagnóstico → En resolución → Cerrada" wrapText="true" styleClass="subtitulo"/>
+                                <Button fx:id="iniciarBoton" text="Iniciar diagnóstico" onAction="#iniciarDiagnostico" styleClass="primario"/>
+                                <Label text="Resultado del diagnóstico · obligatorio al finalizar, máximo 250 caracteres" wrapText="true"/>
+                                <TextArea fx:id="diagnostico" promptText="Describe las pruebas y su resultado…" wrapText="true" prefRowCount="4"/>
+                                <HBox spacing="10">
+                                    <Button fx:id="diagnosticoBoton" text="Guardar diagnóstico" onAction="#guardarDiagnostico"/>
+                                    <Button fx:id="finalizarBoton" text="Finalizar pruebas → Resolución" onAction="#finalizarDiagnostico" styleClass="primario"/>
+                                </HBox>
+                                <VBox fx:id="datosHardware" spacing="10" styleClass="panel">
+                                    <Label fx:id="falla" text="Falla registrada" styleClass="seccion"/>
+                                    <Label text="Reparabilidad del equipo"/>
+                                    <HBox spacing="10">
+                                        <ComboBox fx:id="reparabilidad" prefWidth="230"/>
+                                        <Button fx:id="reparabilidadBoton" text="Guardar reparabilidad" onAction="#guardarReparabilidad"/>
+                                    </HBox>
+                                </VBox>
+                            </VBox>
+                        </content>
+                    </ScrollPane>
+                </Tab>
+                <Tab fx:id="repuestosTab" text="2. Repuestos">
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                        <content>
+                            <VBox spacing="15">
+                                <padding><Insets top="22" right="28" bottom="22" left="28"/></padding>
+                                <Label text="Repuestos del catálogo" styleClass="seccion"/>
+                                <Label text="Se admite un repuesto por tipo. El presupuesto puede exceder el límite para gestionar una baja; en ese caso se bloquea la entrega." wrapText="true" styleClass="subtitulo"/>
+                                <HBox spacing="10">
+                                    <ComboBox fx:id="catalogo" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                    <Button fx:id="agregarBoton" text="Agregar repuesto" onAction="#agregarRepuesto" styleClass="primario"/>
+                                </HBox>
+                                <ListView fx:id="repuestos" prefHeight="180"/>
+                                <Button fx:id="quitarBoton" text="Quitar repuesto seleccionado" onAction="#quitarRepuesto"/>
+                                <Label text="Los precios son fijos. La mano de obra no se compara con el límite contractual." wrapText="true" styleClass="nota"/>
+                            </VBox>
+                        </content>
+                    </ScrollPane>
+                </Tab>
+                <Tab text="3. Actualización y cierre">
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                        <content>
+                            <VBox spacing="13">
+                                <padding><Insets top="22" right="28" bottom="22" left="28"/></padding>
+                                <Label text="Actualización de la aplicación" styleClass="seccion"/>
+                                <Label text="Obligatoria para entregar funcionando cualquier equipo, incluido hardware." wrapText="true" styleClass="subtitulo"/>
+                                <Label text="Nombre de la aplicación · 1 a 80 caracteres"/>
+                                <TextField fx:id="aplicacion" promptText="Aplicación POS"/>
+                                <HBox spacing="16">
+                                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                        <Label text="Versión instalada · 1 a 30 caracteres"/>
+                                        <TextField fx:id="version" promptText="2.0"/>
+                                    </VBox>
+                                    <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                        <Label text="Procedencia"/>
+                                        <ComboBox fx:id="procedencia" maxWidth="Infinity"/>
+                                    </VBox>
+                                </HBox>
+                                <Button fx:id="actualizacionBoton" text="Registrar actualización" onAction="#guardarActualizacion"/>
+                                <Label text="Registrar otra actualización o cambiar repuestos invalida la comprobación anterior." wrapText="true" styleClass="subtitulo"/>
+                                <VBox fx:id="datosInstalacion" spacing="9" styleClass="panel">
+                                    <Label fx:id="versionAnterior" text="Versión previa" styleClass="seccion"/>
+                                    <Label text="Resultado de la prueba de instalación"/>
+                                    <HBox spacing="10">
+                                        <ComboBox fx:id="instalacion" prefWidth="230"/>
+                                        <Button fx:id="instalacionBoton" text="Guardar resultado" onAction="#guardarInstalacion"/>
+                                    </HBox>
+                                </VBox>
+                                <HBox spacing="12" alignment="CENTER_LEFT">
+                                    <CheckBox fx:id="funcionamiento" text="Funcionamiento comprobado y correcto"/>
+                                    <Button fx:id="funcionamientoBoton" text="Guardar comprobación" onAction="#guardarFuncionamiento"/>
+                                </HBox>
+                                <Separator/>
+                                <Button fx:id="entregarBoton" text="Entregar equipo y cerrar orden" onAction="#entregar" styleClass="primario"/>
+                                <VBox fx:id="datosBaja" spacing="10" styleClass="panel">
+                                    <Label text="Baja del equipo y aviso al cliente" styleClass="seccion"/>
+                                    <Label text="Disponible si el equipo es irreparable o los repuestos exceden el presupuesto." wrapText="true" styleClass="subtitulo"/>
+                                    <HBox spacing="16">
+                                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                            <Label text="Motivo de baja"/>
+                                            <ComboBox fx:id="motivoBaja" maxWidth="Infinity"/>
+                                        </VBox>
+                                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                            <Label text="Fecha del aviso al cliente"/>
+                                            <DatePicker fx:id="fechaAviso" editable="false" maxWidth="Infinity"/>
+                                        </VBox>
+                                    </HBox>
+                                    <Button fx:id="bajaBoton" text="Registrar aviso, dar de baja y cerrar" onAction="#darDeBaja" styleClass="peligro"/>
+                                </VBox>
+                            </VBox>
+                        </content>
+                    </ScrollPane>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </center>
+    <bottom>
+        <VBox spacing="10" styleClass="pie">
+            <padding><Insets top="14" right="28" bottom="18" left="28"/></padding>
+            <Label fx:id="cierre" text="Seguimiento de la orden" wrapText="true" styleClass="subtitulo"/>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ProgressIndicator fx:id="progreso" visible="false" prefWidth="20" prefHeight="20"/>
+                <Label fx:id="mensaje" text="Selecciona una acción para continuar." wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Button text="Cerrar ventana" onAction="#cerrar"/>
+            </HBox>
+        </VBox>
+    </bottom>
+</BorderPane>

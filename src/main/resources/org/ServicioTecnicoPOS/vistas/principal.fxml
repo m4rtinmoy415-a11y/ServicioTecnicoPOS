@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane fx:id="raiz" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.ServicioTecnicoPOS.interfaz.PrincipalController" stylesheets="@estilos.css">
+    <top>
+        <VBox spacing="22" styleClass="cabecera">
+            <padding><Insets top="28" right="32" bottom="24" left="32"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="18">
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <Label text="SERVICIO TÉCNICO POS" styleClass="marca"/>
+                    <Label text="Órdenes de servicio" styleClass="titulo"/>
+                    <Label text="Recepción, diagnóstico y resolución de equipos" styleClass="subtitulo"/>
+                </VBox>
+                <Button text="+  Registrar orden" onAction="#nuevaOrden" styleClass="primario"/>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <TextField fx:id="buscador" promptText="Buscar por código de orden, código o nombre del cliente…" HBox.hgrow="ALWAYS"/>
+                <Button text="Actualizar tabla" onAction="#recargar"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="16">
+            <padding><Insets top="24" right="32" bottom="24" left="32"/></padding>
+            <HBox spacing="14" alignment="CENTER_LEFT">
+                <Label fx:id="resumen" text="Consultando órdenes…" styleClass="seccion" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <Label text="Recibida" styleClass="leyenda,leyenda-recibida"/>
+                <Label text="En diagnóstico" styleClass="leyenda,leyenda-diagnostico"/>
+                <Label text="En resolución" styleClass="leyenda,leyenda-resolucion"/>
+                <Label text="Cerrada" styleClass="leyenda,leyenda-cerrada"/>
+            </HBox>
+            <TableView fx:id="tablaOrdenes" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="columnaCodigo" text="Código" prefWidth="112" minWidth="105"/>
+                    <TableColumn fx:id="columnaTipo" text="Tipo" prefWidth="135" minWidth="120"/>
+                    <TableColumn fx:id="columnaCliente" text="Cliente" prefWidth="330" minWidth="220"/>
+                    <TableColumn fx:id="columnaEstado" text="Estado" prefWidth="170" minWidth="145"/>
+                    <TableColumn fx:id="columnaCosto" text="Costo estimado" prefWidth="155" minWidth="140"/>
+                </columns>
+            </TableView>
+            <Label fx:id="seleccion" text="Selecciona una orden para continuar." wrapText="true" styleClass="subtitulo"/>
+            <HBox spacing="10">
+                <Button fx:id="gestionarBoton" text="Ver / gestionar orden" onAction="#gestionar" styleClass="primario"/>
+                <Button fx:id="editarBoton" text="Editar datos" onAction="#editar"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="eliminarBoton" text="Eliminar orden" onAction="#eliminar" styleClass="peligro"/>
+            </HBox>
+        </VBox>
+    </center>
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="barra-estado">
+            <padding><Insets top="14" right="32" bottom="14" left="32"/></padding>
+            <ProgressIndicator fx:id="progreso" prefWidth="20" prefHeight="20" visible="false"/>
+            <Label fx:id="mensaje" text="Iniciando…" wrapText="true" HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </bottom>
+</BorderPane>
