@@ -14,7 +14,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.ServicioTecnicoPOS.*;
-import org.ServicioTecnicoPOS.persistencia.*;
+import org.ServicioTecnicoPOS.persistencia.ServicioTecnicoRepository;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -38,7 +38,7 @@ public class PrincipalController {
     @FXML private Button eliminarBoton;
     @FXML private ProgressIndicator progreso;
 
-    private final OrdenServicioDAO ordenDAO = new OrdenServicioDAO();
+    private final ServicioTecnicoRepository repositorio = new ServicioTecnicoRepository();
     private final ObservableList<OrdenServicio> ordenes = FXCollections.observableArrayList();
     private List<Cliente> clientes = List.of();
     private List<Repuesto> catalogo = List.of();
@@ -105,9 +105,9 @@ public class PrincipalController {
                 : tablaOrdenes.getSelectionModel().getSelectedItem().getCodigo();
         Tareas.ejecutar(raiz, mensaje, progreso, "Consultando órdenes en Oracle…", () -> {
             Datos datos = new Datos();
-            datos.clientes = new ClienteDAO().listar();
-            datos.catalogo = new RepuestoDAO().listar();
-            datos.ordenes = ordenDAO.listar();
+            datos.clientes = repositorio.listarClientes();
+            datos.catalogo = repositorio.listarRepuestos();
+            datos.ordenes = repositorio.listarOrdenes();
             return datos;
         }, datos -> {
             clientes = datos.clientes;
@@ -130,7 +130,7 @@ public class PrincipalController {
     private void editar() {
         OrdenServicio elegida = tablaOrdenes.getSelectionModel().getSelectedItem();
         if (elegida == null || "CERRADA".equals(elegida.getEstado())) return;
-        Tareas.ejecutar(raiz, mensaje, progreso, "Recuperando la orden…", () -> ordenDAO.buscar(elegida.getCodigo()),
+        Tareas.ejecutar(raiz, mensaje, progreso, "Recuperando la orden…", () -> repositorio.buscarOrden(elegida.getCodigo()),
                 actual -> {
                     if (actual == null) { mensaje.setText("La orden ya no existe. Actualiza la tabla."); return; }
                     if ("CERRADA".equals(actual.getEstado())) {
@@ -158,7 +158,7 @@ public class PrincipalController {
     private void gestionar() {
         OrdenServicio elegida = tablaOrdenes.getSelectionModel().getSelectedItem();
         if (elegida == null) return;
-        Tareas.ejecutar(raiz, mensaje, progreso, "Recuperando la orden…", () -> ordenDAO.buscar(elegida.getCodigo()),
+        Tareas.ejecutar(raiz, mensaje, progreso, "Recuperando la orden…", () -> repositorio.buscarOrden(elegida.getCodigo()),
                 actual -> {
                     if (actual == null) { mensaje.setText("La orden ya no existe. Actualiza la tabla."); return; }
                     try {
@@ -182,7 +182,7 @@ public class PrincipalController {
         if (!Vista.confirmar(raiz.getScene().getWindow(), "Eliminar orden " + elegida.getCodigo(),
                 "Se eliminarán la orden y sus datos relacionados. El cliente y el catálogo se conservarán.")) return;
         Tareas.ejecutar(raiz, mensaje, progreso, "Eliminando la orden…", () -> {
-            ordenDAO.eliminar(elegida.getCodigo());
+            repositorio.eliminarOrden(elegida.getCodigo());
             return true;
         }, resultado -> recargar());
     }

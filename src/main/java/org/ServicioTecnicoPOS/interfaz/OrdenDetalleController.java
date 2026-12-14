@@ -8,7 +8,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import org.ServicioTecnicoPOS.*;
-import org.ServicioTecnicoPOS.persistencia.OrdenServicioDAO;
+import org.ServicioTecnicoPOS.persistencia.ServicioTecnicoRepository;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -60,7 +60,7 @@ public class OrdenDetalleController {
 
     private OrdenServicio orden;
     private Runnable alGuardar;
-    private final OrdenServicioDAO dao = new OrdenServicioDAO();
+    private final ServicioTecnicoRepository repositorio = new ServicioTecnicoRepository();
 
     @FXML
     private void initialize() {
@@ -175,11 +175,11 @@ public class OrdenDetalleController {
     private void cambiar(Consumer<OrdenServicio> cambio) {
         String codigo = orden.getCodigo();
         Tareas.ejecutar(raiz, mensaje, progreso, "Guardando y recuperando la orden en Oracle…", () -> {
-            OrdenServicio actual = dao.buscar(codigo);
+            OrdenServicio actual = repositorio.buscarOrden(codigo);
             if (actual == null) throw new IllegalStateException("La orden ya no existe. Actualiza la tabla.");
             cambio.accept(actual);
-            dao.actualizar(actual);
-            return dao.buscar(codigo);
+            repositorio.actualizarOrden(actual);
+            return repositorio.buscarOrden(codigo);
         }, actual -> {
             if (actual == null) { mensaje.setText("La orden ya no existe. Cierra esta ventana y actualiza la tabla."); return; }
             orden = actual;

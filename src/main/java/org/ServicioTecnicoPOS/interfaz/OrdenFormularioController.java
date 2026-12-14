@@ -8,7 +8,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import org.ServicioTecnicoPOS.*;
-import org.ServicioTecnicoPOS.persistencia.OrdenServicioDAO;
+import org.ServicioTecnicoPOS.persistencia.ServicioTecnicoRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -37,6 +37,7 @@ public class OrdenFormularioController {
 
     private OrdenServicio orden;
     private Runnable alGuardar;
+    private final ServicioTecnicoRepository repositorio = new ServicioTecnicoRepository();
 
     @FXML
     private void initialize() {
@@ -139,17 +140,16 @@ public class OrdenFormularioController {
             Cliente clienteNuevo = nuevo;
             boolean registro = orden == null;
             Tareas.ejecutar(raiz, mensaje, progreso, "Guardando en Oracle…", () -> {
-                OrdenServicioDAO dao = new OrdenServicioDAO();
-                if (registro) dao.guardar(aGuardar, clienteNuevo);
+                if (registro) repositorio.guardarOrden(aGuardar, clienteNuevo);
                 else {
                     // Recupera el seguimiento más reciente antes de aplicar solo los campos del formulario.
-                    OrdenServicio actual = dao.buscar(aGuardar.getCodigo());
+                    OrdenServicio actual = repositorio.buscarOrden(aGuardar.getCodigo());
                     if (actual == null) throw new IllegalStateException("La orden ya no existe. Actualiza la tabla.");
                     actual.actualizarManoObraEstimada(importe);
                     actual.actualizarSerieEquipo(serieNueva);
                     if (actual instanceof OrdenHardware hardware) hardware.actualizarFallaDetectada(fallaNueva);
                     if (actual instanceof OrdenActualizacion actualizacion) actualizacion.actualizarVersionPrevia(versionAnterior);
-                    dao.actualizar(actual);
+                    repositorio.actualizarOrden(actual);
                 }
                 return true;
             }, resultado -> {

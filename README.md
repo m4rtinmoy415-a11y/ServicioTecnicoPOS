@@ -52,9 +52,31 @@ Abre directamente cualquiera de estos archivos con **File → Open** en SceneBui
 
 `estilos.css` está en la misma carpeta. Los diseños utilizan controles estándar y declaran sus `fx:controller`, `fx:id` y eventos. SceneBuilder permite editar el diseño; las operaciones de Oracle se ejecutan desde la aplicación.
 
-El paquete principal contiene los modelos, `Cotizable` y la herencia de órdenes. `persistencia` contiene la conexión y los DAO; `interfaz` contiene la aplicación y los controladores. Los importes usan `BigDecimal`, y los estados y tipos son Strings validados. `Tareas` ejecuta JDBC fuera del hilo de JavaFX; los controles muestran el progreso y evitan repetir escrituras mientras hay una operación en curso.
+El paquete principal contiene los modelos, `Cotizable` y la herencia de órdenes. `interfaz` contiene la aplicación y los controladores. En `persistencia`, las interfaces `ClienteDAO`, `RepuestoDAO` y `OrdenServicioDAO` definen los contratos; `OracleClienteDAO`, `OracleRepuestoDAO` y `OracleOrdenServicioDAO` los implementan con JDBC. `ServicioTecnicoRepository` centraliza las operaciones y es el único acceso a persistencia utilizado por los controladores:
 
-## Verificación realizada
+```text
+Vista FXML -> Controlador -> ServicioTecnicoRepository -> interfaz DAO -> implementación Oracle -> ConexionOracle
+```
+
+El registro de un cliente nuevo junto con su orden conserva una única transacción en `OracleOrdenServicioDAO`. Las implementaciones mantienen las consultas parametrizadas, los bloqueos y las validaciones de estado existentes. Los importes usan `BigDecimal`, y los estados y tipos son Strings validados. `Tareas` ejecuta JDBC fuera del hilo de JavaFX; los controles muestran el progreso y evitan repetir escrituras mientras hay una operación en curso.
+
+## Documentación y entrega
+
+- MER lógico normalizado y correspondencia con las seis tablas existentes: [PDF](output/pdf/MER_ServicioTecnicoPOS.pdf) y [fuente editable con explicación de normalización](docs/MER_ServicioTecnicoPOS.md).
+- Script Oracle: `src/main/resources/sql/servicio_tecnico_pos.sql`. Es documentación para crear una base nueva; no ejecutarlo sobre la base existente.
+- El ZIP de entrega incluye el proyecto actualizado, la carpeta oculta `.git` con el historial existente y el Wallet comprimido. No incluye `target/`, dependencias descargadas ni la configuración privada de IntelliJ.
+- En otro equipo, descomprime el Wallet y configura las cuatro variables Oracle indicadas arriba con una ruta local. El ZIP no configura automáticamente esas variables ni incorpora la contraseña del usuario de Oracle.
+- Adjunta en AVA también la URL del repositorio e invita al docente como colaborador. Los cambios de esta reorganización se entregan como archivos locales sin commit; el historial Git se conserva sin alteraciones.
+
+## Verificación de la reorganización DAO/Repository
+
+- `mvn clean verify` con Java 21: `BUILD SUCCESS`.
+- Oracle real a través del Repository: consulta de clientes, catálogo, órdenes y búsqueda individual con recuperación del subtipo, estado e importe.
+- Apertura de JavaFX y carga de los tres FXML; tabla principal con las órdenes existentes, buscador y ordenación numérica ascendente y descendente. Formato monetario y limpieza de celdas vacías conservados.
+- Las seis tablas conservaron exactamente sus huellas de datos antes y después de la comprobación. Esta revisión no ejecutó inserciones, actualizaciones ni eliminaciones.
+- Las consultas y transacciones de los tres DAO se compararon con la versión anterior y se conservaron. No se añadieron dependencias ni clases de prueba al proyecto.
+
+## Verificaciones funcionales anteriores
 
 - Compilación y empaquetado con `mvn verify` y Java 21: `BUILD SUCCESS`.
 - Carga de los tres FXML con `FXMLLoader`: controladores, campos inyectados y eventos de todos los botones. Comprobación de controles habilitados según estado y bloqueo de órdenes cerradas.
