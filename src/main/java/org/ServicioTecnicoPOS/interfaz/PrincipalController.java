@@ -1,5 +1,6 @@
 package org.ServicioTecnicoPOS.interfaz;
 
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -16,6 +17,7 @@ import org.ServicioTecnicoPOS.*;
 import org.ServicioTecnicoPOS.persistencia.*;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 
@@ -26,7 +28,7 @@ public class PrincipalController {
     @FXML private TableColumn<OrdenServicio, String> columnaTipo;
     @FXML private TableColumn<OrdenServicio, String> columnaCliente;
     @FXML private TableColumn<OrdenServicio, String> columnaEstado;
-    @FXML private TableColumn<OrdenServicio, String> columnaCosto;
+    @FXML private TableColumn<OrdenServicio, BigDecimal> columnaCosto;
     @FXML private TextField buscador;
     @FXML private Label mensaje;
     @FXML private Label resumen;
@@ -49,7 +51,14 @@ public class PrincipalController {
         columnaCliente.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().getCliente().getNombre() + " · " + c.getValue().getCliente().getCodigo()));
         columnaEstado.setCellValueFactory(c -> new SimpleStringProperty(Vista.texto(c.getValue().getEstado())));
-        columnaCosto.setCellValueFactory(c -> new SimpleStringProperty(Vista.dinero(c.getValue().calcularCostoEstimado())));
+        columnaCosto.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().calcularCostoEstimado()));
+        columnaCosto.setCellFactory(columna -> new TableCell<>() {
+            @Override
+            protected void updateItem(BigDecimal costo, boolean vacia) {
+                super.updateItem(costo, vacia);
+                setText(vacia || costo == null ? null : Vista.dinero(costo));
+            }
+        });
         FilteredList<OrdenServicio> filtradas = new FilteredList<>(ordenes);
         buscador.textProperty().addListener((obs, anterior, valor) -> {
             String filtro = valor.trim().toLowerCase(Locale.ROOT);
